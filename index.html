@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TripBudget — מתכנן הטיול החכם</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --orange: #ff6b2b;
+      --orange-light: #fff7f4;
+      --orange-soft: rgba(255,107,43,0.1);
+      --bg: #faf8f5;
+      --bg-card: #ffffff;
+      --text: #1a1200;
+      --text-secondary: #7a6a5a;
+      --text-tertiary: #b0a090;
+      --border: rgba(0,0,0,0.08);
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
+      --danger-bg: #fff1f2;
+      --danger-border: #fca5a5;
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Heebo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1a1200 0%, #3d2800 50%, #1a1200 100%);
+      padding: 3rem 1.5rem 2.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(255,107,43,0.3) 0%, transparent 70%);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,107,43,0.2);
+      border: 1px solid rgba(255,107,43,0.4);
+      border-radius: 50px;
+      padding: 5px 16px;
+      font-size: 12px;
+      color: #ffb080;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      position: relative;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero h1 span { color: var(--orange); }
+
+    .hero p {
+      font-size: 15px;
+      color: rgba(255,255,255,0.6);
+      position: relative;
+      font-weight: 300;
+    }
+
+    /* Main layout */
+    .main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 12px rgba(0,0,0,0.04);
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-tertiary);
+      margin-bottom: 1rem;
+    }
+
+    /* Form elements */
+    label.field-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.9rem;
+      font-family: 'Heebo', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      text-align: right;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255,107,43,0.1);
+    }
+
+    input::placeholder { color: var(--text-tertiary); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .field { margin-bottom: 0.75rem; }
+
+    /* Style buttons */
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .style-btn {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      font-family: 'Heebo', sans-serif;
+    }
+
+    .style-btn .s-emoji { font-size: 20px; display: block; margin-bottom: 4px; }
+    .style-btn .s-label { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+
+    .style-btn.active {
+      border-color: var(--orange);
+      background: var(--orange-light);
+    }
+    .style-btn.active .s-label { color: var(--orange); }
+
+    /* Checkbox row */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      margin-bottom: 0.75rem;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--orange);
+      flex-shrink: 0;
+    }
+
+    /* CTA button */
+    .cta-btn {
+      width: 100%;
+      background: var(--orange);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-family: 'Heebo', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      margin-top: 0.5rem;
+      letter-spacing: 0.02em;
+    }
+
+    .cta-btn:hover { opacity: 0.9; }
+    .cta-btn:active { transform: scale(0.98); }
+
+    /* Viability */
+    .viability {
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .viability.green { background: var(--success-bg); border: 1px solid var(--success-border); }
+    .viability.yellow { background: var(--warning-bg); border: 1px solid var(--warning-border); }
+    .viability.red { background: var(--danger-bg); border: 1px solid var(--danger-border); }
+
+    .via-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .viability.green .via-dot { background: #22c55e; }
+    .viability.yellow .via-dot { background: #f59e0b; }
+    .viability.red .via-dot { background: #ef4444; }
+
+    .via-title { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+    .via-sub { font-size: 13px; color: var(--text-secondary); }
+
+    /* Per person bar */
+    .per-bar {
+      background: var(--orange-light);
+      border: 1px solid rgba(255,107,43,0.2);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.25rem;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .per-bar .pb-label { font-size: 13px; color: var(--text-secondary); }
+    .per-bar .pb-val { font-size: 18px; font-weight: 700; color: var(--orange); }
+
+    /* Breakdown grid */
+    .bd-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .bd-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.03);
+    }
+
+    .bd-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-tertiary); margin-bottom: 4px; font-weight: 600; }
+    .bd-amount { font-size: 18px; font-weight: 700; color: var(--text); }
+
+    /* Bars */
+    .bars-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
+    .bars-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-tertiary); margin-bottom: 1rem; }
+
+    .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .bar-lbl { font-size: 12px; color: var(--text-secondary); width: 65px; flex-shrink: 0; text-align: right; }
+    .bar-track { flex: 1; height: 7px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; width: 0; transition: width 0.9s cubic-bezier(0.4,0,0.2,1); }
+    .bar-val { font-size: 12px; color: var(--text-secondary); width: 60px; text-align: left; flex-shrink: 0; }
+
+    /* Section rows */
+    .section-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 7px 0;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-row:last-of-type { border-bottom: none; }
+    .section-row .sr-label { color: var(--text-secondary); }
+    .section-row .sr-val { font-weight: 600; color: var(--orange); text-align: left; }
+
+    /* Tip rows */
+    .tip-row {
+      font-size: 13px;
+      color: var(--text-secondary);
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+    .tip-row:last-child { border-bottom: none; }
+    .tip-row::before { content: '✦'; color: var(--orange); font-size: 9px; margin-top: 3px; flex-shrink: 0; }
+
+    /* Hotels */
+    .hotel-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .hotel-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+    .hotel-desc { font-size: 12px; color: var(--text-secondary); }
+    .hotel-min { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+    .hotel-right { text-align: left; flex-shrink: 0; }
+    .hotel-rating { font-size: 20px; font-weight: 800; }
+    .hotel-rating-lbl { font-size: 10px; color: var(--text-tertiary); }
+    .hotel-price { font-size: 14px; font-weight: 700; color: var(--orange); margin-top: 4px; }
+    .hotel-night { font-size: 11px; color: var(--text-tertiary); }
+    .hotel-book { font-size: 12px; color: var(--orange); text-decoration: none; font-weight: 600; display: block; margin-top: 2px; }
+    .hotel-book:hover { text-decoration: underline; }
+
+    /* Action link */
+    .action-link {
+      display: block;
+      text-align: center;
+      border: 1.5px solid var(--orange);
+      border-radius: var(--radius-sm);
+      padding: 9px;
+      font-size: 13px;
+      color: var(--orange);
+      text-decoration: none;
+      font-weight: 600;
+      margin-top: 0.6rem;
+      transition: background 0.2s;
+    }
+    .action-link:hover { background: var(--orange-light); }
+
+    /* Food total */
+    .food-total {
+      padding: 8px 0 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      font-size: 12px;
+      color: var(--text-tertiary);
+      border-top: 1px solid var(--border);
+    }
+
+    .source-note { font-size: 11px; color: var(--text-tertiary); text-align: center; margin-top: 0.5rem; }
+
+    @media (max-width: 400px) {
+      .hero h1 { font-size: 1.8rem; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .bd-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">✈ מתכנן הטיול החכם</div>
+  <h1>תכנני את הטיול<br>ב<span>תקציב שלך</span></h1>
+  <p>מחירים אמיתיים &bull; מלונות מדורגים &bull; אטרקציות ואוכל</p>
+</div>
+
+<div class="main">
+
+  <!-- Form -->
+  <div class="card">
+    <div class="card-title">פרטי הטיול</div>
+
+    <div class="field">
+      <label class="field-label">יעד</label>
+      <select id="dest" onchange="onDestChange()">
+        <option value="">בחרי יעד...</option>
+        <optgroup label="ישראל">
+          <option value="tlv">תל אביב והמרכז</option>
+          <option value="jlm">ירושלים</option>
+          <option value="eilat">אילת</option>
+          <option value="north">הצפון (גליל / כרמל)</option>
+          <option value="dead">ים המלח ומצדה</option>
+        </optgroup>
+        <optgroup label="אסיה">
+          <option value="bangkok">תאילנד / בנגקוק</option>
+          <option value="vietnam">וייטנאם</option>
+          <option value="japan">יפן / טוקיו</option>
+        </optgroup>
+        <optgroup label="אירופה">
+          <option value="barcelona">ברצלונה</option>
+          <option value="paris">פריז</option>
+          <option value="rome">רומא</option>
+          <option value="prague">פראג</option>
+        </optgroup>
+        <optgroup label="אמריקה">
+          <option value="newyork">ניו יורק</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <div id="origin-row" style="display:none;" class="field">
+      <label class="field-label">מאיפה את מגיעה?</label>
+      <select id="origin">
+        <option value="tlv">תל אביב / מרכז</option>
+        <option value="jlm">ירושלים</option>
+        <option value="haifa">חיפה</option>
+        <option value="beer">באר שבע</option>
+        <option value="north">הצפון</option>
+      </select>
+    </div>
+
+    <div id="flight-row" style="display:none;margin-bottom:0.75rem;">
+      <label class="check-row">
+        <input type="checkbox" id="no-flight">
+        <span>אין לי טיסה / כבר קניתי / לא רלוונטי</span>
+      </label>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label class="field-label">מספר ימים</label>
+        <input type="number" id="days" placeholder="3" min="1" max="90">
+      </div>
+      <div>
+        <label class="field-label">מספר אנשים</label>
+        <input type="number" id="people" placeholder="2" min="1" max="20">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">תקציב כולל (₪)</label>
+      <input type="number" id="budget" placeholder="5,000" min="200">
+    </div>
+
+    <div class="field">
+      <label class="field-label">סגנון טיול</label>
+      <div class="style-grid">
+        <button class="style-btn active" id="btn-budget" onclick="selectStyle('budget')">
+          <span class="s-emoji">🎒</span>
+          <span class="s-label">תרמילאי</span>
+        </button>
+        <button class="style-btn" id="btn-mid" onclick="selectStyle('mid')">
+          <span class="s-emoji">🏨</span>
+          <span class="s-label">בינוני</span>
+        </button>
+        <button class="style-btn" id="btn-luxury" onclick="selectStyle('luxury')">
+          <span class="s-emoji">💎</span>
+          <span class="s-label">מפנק</span>
+        </button>
+      </div>
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="inc-transport" checked>
+      <span>כלול תחבורה בחישוב</span>
+    </label>
+
+    <button class="cta-btn" onclick="calculate()">חשבי את הטיול שלי ✈</button>
+  </div>
+
+  <!-- Results -->
+  <div id="results" style="display:none;">
+
+    <div id="viability" class="viability green">
+      <div class="via-dot"></div>
+      <div>
+        <div class="via-title" id="via-title"></div>
+        <div class="via-sub" id="via-sub"></div>
+      </div>
+    </div>
+
+    <div class="card" id="transport-box"></div>
+
+    <div class="per-bar">
+      <span class="pb-label" id="per-label">תקציב לאדם</span>
+      <span class="pb-val" id="per-person"></span>
+    </div>
+
+    <div class="bd-grid" id="breakdown"></div>
+
+    <div class="bars-card">
+      <div class="bars-title">חלוקת התקציב</div>
+      <div id="bars"></div>
+    </div>
+
+    <div class="card" id="food-box"></div>
+    <div class="card" id="attractions-box"></div>
+
+    <div class="card">
+      <div class="card-title">🏨 מלונות מומלצים</div>
+      <div id="hotels"></div>
+      <a id="booking-link" href="#" target="_blank" class="action-link">חפשי עוד מלונות ב-Booking.com</a>
+    </div>
+
+    <div class="card" id="tips-box"></div>
+
+    <p class="source-note">מחירים מבוססים על Booking.com, Kayak ו-Google Flights (2026). המחירים משתנים לפי תאריך ועונה.</p>
+  </div>
+</div>
+
+<footer>
+  <div>TripBudget &copy; 2026 &mdash; מתכנן הטיול החכם</div>
+  <div style="margin-top:4px;">נבנה עם ❤️ כפרויקט הנדסה תעשייה וניהול</div>
+</footer>
+
+<script>
+var SEL = 'budget';
+var DOMESTIC = ['tlv','jlm','eilat','north','dead'];
+
+var FL = {
+  bangkok:{fl:2300,fh:4500,sky:'BKK'},
+  vietnam:{fl:2500,fh:4800,sky:'HAN'},
+  japan:{fl:3500,fh:6500,sky:'TYO'},
+  barcelona:{fl:1000,fh:2800,sky:'BCN'},
+  paris:{fl:1400,fh:3200,sky:'PAR'},
+  rome:{fl:1200,fh:2800,sky:'ROM'},
+  prague:{fl:1200,fh:2500,sky:'PRG'},
+  newyork:{fl:3500,fh:7000,sky:'NYC'}
+};
+
+var TRAVEL = {
+  tlv:{tlv:0,jlm:40,haifa:50,beer:50,north:60},
+  jlm:{tlv:40,jlm:0,haifa:70,beer:60,north:80},
+  eilat:{tlv:120,jlm:100,haifa:150,beer:80,north:160},
+  north:{tlv:60,jlm:80,haifa:20,beer:90,north:0},
+  dead:{tlv:60,jlm:40,haifa:90,beer:50,north:100}
+};
+
+var HOTELS = {
+  tlv:{
+    budget:[{n:'Abraham Hostel TLV',r:'8.2',p:150,d:'לב העיר, אווירה תוססת',u:'https://www.booking.com/hotel/il/abraham-hostel-tel-aviv.he.html'},{n:'Port Said Hostel',r:'7.8',p:130,d:'יפו העתיקה',u:'https://www.booking.com/hotel/il/port-said.he.html'}],
+    mid:[{n:'Hotel Rothschild 22',r:'8.4',p:550,d:'שדרת רוטשילד',u:'https://www.booking.com/hotel/il/rothschild-22.he.html'},{n:'The Norman Tel Aviv',r:'8.6',p:700,d:'בוטיק יוקרתי',u:'https://www.booking.com/hotel/il/the-norman.he.html'}],
+    luxury:[{n:'The Jaffa Hotel',r:'9.0',p:1800,d:'מנזר צלבני שהפך למלון',u:'https://www.booking.com/hotel/il/the-jaffa.he.html'},{n:'Setai Tel Aviv',r:'9.2',p:2200,d:'על הים',u:'https://www.booking.com/hotel/il/the-setai-tel-aviv.he.html'}]
+  },
+  jlm:{
+    budget:[{n:'Abraham Hostel JLM',r:'8.0',p:140,d:'מרכז העיר',u:'https://www.booking.com/hotel/il/abraham-hostel-jerusalem.he.html'},{n:'Post Hostel Jerusalem',r:'7.6',p:120,d:'ליד השוק',u:'https://www.booking.com/hotel/il/post-hostel-jerusalem.he.html'}],
+    mid:[{n:'David Citadel Hotel',r:'8.5',p:700,d:'מול חומות העיר העתיקה',u:'https://www.booking.com/hotel/il/david-citadel.he.html'},{n:'Mamilla Hotel',r:'8.8',p:850,d:'צמוד לעיר העתיקה',u:'https://www.booking.com/hotel/il/mamilla.he.html'}],
+    luxury:[{n:'King David Hotel',r:'9.0',p:2000,d:'המלון ההיסטורי',u:'https://www.booking.com/hotel/il/king-david.he.html'},{n:'American Colony',r:'9.1',p:1700,d:"מבנה עות'מאני אייקוני",u:'https://www.booking.com/hotel/il/american-colony.he.html'}]
+  },
+  eilat:{
+    budget:[{n:'Arava Hostel',r:'7.5',p:100,d:'נוח וקרוב למרכז',u:'https://www.booking.com/hotel/il/arava-hostel.he.html'},{n:'Spring Hostel',r:'7.6',p:110,d:'אווירה נינוחה',u:'https://www.booking.com/hotel/il/spring-hostel-eilat.he.html'}],
+    mid:[{n:'Dan Eilat Hotel',r:'8.2',p:650,d:'על הים, בריכות',u:'https://www.booking.com/hotel/il/dan-eilat.he.html'},{n:'Isrotel Royal Beach',r:'8.4',p:750,d:'על חוף הים, ספא',u:'https://www.booking.com/hotel/il/isrotel-royal-beach-eilat.he.html'}],
+    luxury:[{n:'Herods Palace',r:'8.9',p:1600,d:'יוקרה על הים',u:'https://www.booking.com/hotel/il/herods-palace-eilat.he.html'},{n:'Movenpick Resort',r:'9.0',p:1400,d:'ריזורט מפואר',u:'https://www.booking.com/hotel/il/movenpick-resort-eilat.he.html'}]
+  },
+  north:{
+    budget:[{n:'Vered HaGalil',r:'8.0',p:250,d:'חווה בגליל',u:'https://www.booking.com/hotel/il/vered-hagalil.he.html'},{n:'Zimmer כינרת',r:'7.8',p:280,d:'נוף לכינרת',u:'https://www.booking.com/searchresults.he.html?ss=galilee'}],
+    mid:[{n:'Pastoral Kfar Blum',r:'8.3',p:550,d:'על נהר הירדן',u:'https://www.booking.com/hotel/il/pastoral-kfar-blum.he.html'},{n:'Mizpe Hayamim',r:'8.6',p:700,d:'ספא אורגני',u:'https://www.booking.com/hotel/il/mizpe-hayamim.he.html'}],
+    luxury:[{n:'Beresheet Hotel',r:'9.0',p:1800,d:'נוף מדהים לערבה',u:'https://www.booking.com/hotel/il/beresheet.he.html'},{n:'Scots Hotel Tiberias',r:'8.9',p:1200,d:'היסטורי על הכינרת',u:'https://www.booking.com/hotel/il/scots-hotel-tiberias.he.html'}]
+  },
+  dead:{
+    budget:[{n:'HI Ein Gedi',r:'7.6',p:200,d:'אכסנייה בעין גדי',u:'https://www.booking.com/hotel/il/hi-ein-gedi.he.html'},{n:'Metzoke Dragot',r:'7.8',p:220,d:'נוף ים המלח',u:'https://www.booking.com/searchresults.he.html?ss=dead+sea'}],
+    mid:[{n:'Ein Gedi Kibbutz',r:'8.2',p:600,d:'בריכות ומעיינות',u:'https://www.booking.com/hotel/il/ein-gedi-kibbutz-hotel.he.html'},{n:'Lot Spa Hotel',r:'8.4',p:700,d:'ספא ים המלח',u:'https://www.booking.com/hotel/il/lot-spa.he.html'}],
+    luxury:[{n:'Isrotel Dead Sea',r:'8.9',p:1400,d:'ריזורט יוקרה',u:'https://www.booking.com/hotel/il/isrotel-dead-sea.he.html'},{n:'Hod HaMidbar Spa',r:'9.0',p:1500,d:'ספא פרמיום',u:'https://www.booking.com/hotel/il/hod-hamidbar.he.html'}]
+  },
+  bangkok:{
+    budget:[{n:'Lub d Bangkok Silom',r:'8.0',p:85,d:'אכסנייה מודרנית',u:'https://www.booking.com/hotel/th/lubd-bangkok-silom.he.html'},{n:'NapPark Hostel',r:'7.8',p:75,d:'קאו סאן רואד',u:'https://www.booking.com/hotel/th/nappark.he.html'}],
+    mid:[{n:'Ibis Bangkok Silom',r:'8.2',p:280,d:'מלון נוח ליד BTS',u:'https://www.booking.com/hotel/th/ibis-bangkok-silom.he.html'},{n:'Riva Surya Bangkok',r:'8.5',p:380,d:'נוף נהר',u:'https://www.booking.com/hotel/th/riva-surya.he.html'}],
+    luxury:[{n:'Mandarin Oriental BKK',r:'9.2',p:1800,d:'האייקון של בנגקוק',u:'https://www.booking.com/hotel/th/mandarin-oriental-bangkok.he.html'},{n:'The Peninsula Bangkok',r:'9.1',p:1500,d:'יוקרה מופלגת',u:'https://www.booking.com/hotel/th/the-peninsula-bangkok.he.html'}]
+  },
+  vietnam:{
+    budget:[{n:'Old Quarter View',r:'8.1',p:70,d:'הרובע העתיק',u:'https://www.booking.com/hotel/vn/old-quarter-view.he.html'},{n:'Hanoi Backpackers',r:'7.9',p:65,d:'פופולרי לתרמילאים',u:'https://www.booking.com/hotel/vn/hanoi-backpackers.he.html'}],
+    mid:[{n:'Hanoi La Siesta',r:'8.6',p:250,d:'בוטיק אלגנטי',u:'https://www.booking.com/hotel/vn/hanoi-la-siesta.he.html'},{n:'Silk Path Hotel',r:'8.4',p:300,d:'מרכזי',u:'https://www.booking.com/hotel/vn/silk-path.he.html'}],
+    luxury:[{n:'Sofitel Metropole',r:'9.3',p:1200,d:'היסטורי מ-1901',u:'https://www.booking.com/hotel/vn/sofitel-metropole-hanoi.he.html'},{n:'JW Marriott Hanoi',r:'9.0',p:950,d:'יוקרה מודרנית',u:'https://www.booking.com/hotel/vn/jw-marriott-hanoi.he.html'}]
+  },
+  japan:{
+    budget:[{n:'Khaosan Tokyo',r:'7.8',p:200,d:'אסאקוסה',u:'https://www.booking.com/hotel/jp/khaosan-tokyo-kabuki.he.html'},{n:'Book and Bed Tokyo',r:'8.0',p:220,d:'ישן בין ספרים',u:'https://www.booking.com/hotel/jp/book-and-bed-tokyo.he.html'}],
+    mid:[{n:'Dormy Inn Asakusa',r:'8.7',p:500,d:'אונסן יפני',u:'https://www.booking.com/hotel/jp/dormy-inn-asakusa.he.html'},{n:'Hotel Gracery Shinjuku',r:'8.5',p:480,d:"שינג'וקו",u:'https://www.booking.com/hotel/jp/hotel-gracery-shinjuku.he.html'}],
+    luxury:[{n:'Aman Tokyo',r:'9.4',p:3500,d:'אסתטיקה יפנית',u:'https://www.booking.com/hotel/jp/aman-tokyo.he.html'},{n:'The Peninsula Tokyo',r:'9.3',p:2800,d:'מול הארמון',u:'https://www.booking.com/hotel/jp/the-peninsula-tokyo.he.html'}]
+  },
+  barcelona:{
+    budget:[{n:'Generator Barcelona',r:'8.0',p:180,d:'ליד גראסיה',u:'https://www.booking.com/hotel/es/generator-barcelona.he.html'},{n:'Equity Point Gothic',r:'7.8',p:160,d:'הרובע הגותי',u:'https://www.booking.com/hotel/es/equity-point-gothic.he.html'}],
+    mid:[{n:'Hotel Praktik Rambla',r:'8.3',p:450,d:'על הרמבלה',u:'https://www.booking.com/hotel/es/praktik-rambla.he.html'},{n:'Catalonia Eixample',r:'8.1',p:420,d:'האייקסמפל',u:'https://www.booking.com/hotel/es/catalonia-eixample.he.html'}],
+    luxury:[{n:'Hotel Arts Barcelona',r:'9.0',p:1800,d:'על הים',u:'https://www.booking.com/hotel/es/arts-barcelona.he.html'},{n:'Mandarin Oriental BCN',r:'9.2',p:2200,d:"פסאג'ה דה גראסיה",u:'https://www.booking.com/hotel/es/mandarin-oriental-barcelona.he.html'}]
+  },
+  paris:{
+    budget:[{n:'Generator Paris',r:'8.0',p:220,d:'מודרנית',u:'https://www.booking.com/hotel/fr/generator-paris.he.html'},{n:'MIJE Maubuisson',r:'7.9',p:200,d:'המארה',u:'https://www.booking.com/hotel/fr/mije-maubuisson.he.html'}],
+    mid:[{n:'Hotel du Petit Moulin',r:'8.5',p:600,d:'בוטיק מעוצב',u:'https://www.booking.com/hotel/fr/du-petit-moulin.he.html'},{n:'Hotel Fabric',r:'8.3',p:550,d:'אוברקנפ',u:'https://www.booking.com/hotel/fr/fabric.he.html'}],
+    luxury:[{n:'Le Bristol Paris',r:'9.5',p:3500,d:'מהטובים בעולם',u:'https://www.booking.com/hotel/fr/le-bristol.he.html'},{n:'Hotel Plaza Athenee',r:'9.3',p:3200,d:'שדרת מונטיין',u:'https://www.booking.com/hotel/fr/plaza-athenee.he.html'}]
+  },
+  rome:{
+    budget:[{n:'The Yellow Hostel',r:'8.1',p:180,d:'הפופולרי ביותר',u:'https://www.booking.com/hotel/it/the-yellow.he.html'},{n:'Alessandro Palace',r:'7.8',p:160,d:'ליד טרמיני',u:'https://www.booking.com/hotel/it/alessandro-palace.he.html'}],
+    mid:[{n:'Hotel Nazionale Roma',r:'8.4',p:420,d:'ליד הפנתיאון',u:'https://www.booking.com/hotel/it/nazionale-roma.he.html'},{n:'Residenza Paolo VI',r:'8.6',p:380,d:'ליד הוותיקן',u:'https://www.booking.com/hotel/it/residenza-paolo-vi.he.html'}],
+    luxury:[{n:'Hotel de la Ville',r:'9.1',p:1600,d:'גבעת הספניה',u:'https://www.booking.com/hotel/it/de-la-ville-rome.he.html'},{n:'Hotel Eden Roma',r:'9.0',p:1900,d:'מ-1889',u:'https://www.booking.com/hotel/it/eden-roma.he.html'}]
+  },
+  prague:{
+    budget:[{n:"Sir Toby's Hostel",r:'8.2',p:140,d:'הולסוביצה',u:'https://www.booking.com/hotel/cz/sir-tobys.he.html'},{n:'Czech Inn',r:'8.0',p:130,d:'עיצוב מודרני',u:'https://www.booking.com/hotel/cz/czech-inn.he.html'}],
+    mid:[{n:'Hotel Josef Prague',r:'8.5',p:350,d:'מינימליסטי',u:'https://www.booking.com/hotel/cz/josef.he.html'},{n:'Mosaic House',r:'8.3',p:300,d:'קרוב לנהר',u:'https://www.booking.com/hotel/cz/mosaic-house.he.html'}],
+    luxury:[{n:'Four Seasons Prague',r:'9.2',p:1400,d:'נוף וולטאווה',u:'https://www.booking.com/hotel/cz/four-seasons-prague.he.html'},{n:'Mandarin Oriental Prague',r:'9.1',p:1300,d:'מנזר מהמאה ה-14',u:'https://www.booking.com/hotel/cz/mandarin-oriental-prague.he.html'}]
+  },
+  newyork:{
+    budget:[{n:'HI NYC Hostel',r:'7.8',p:380,d:'קרוב לסנטרל פארק',u:'https://www.booking.com/hotel/us/hi-new-york-city.he.html'},{n:'The Local NYC',r:'7.6',p:400,d:'קווינס',u:'https://www.booking.com/hotel/us/the-local-nyc.he.html'}],
+    mid:[{n:'Pod 51 Hotel',r:'8.2',p:800,d:'מידטאון',u:'https://www.booking.com/hotel/us/pod-51.he.html'},{n:'The Jane Hotel',r:'8.0',p:750,d:"וסט וילג'",u:'https://www.booking.com/hotel/us/the-jane.he.html'}],
+    luxury:[{n:'The Plaza Hotel',r:'9.2',p:4500,d:'האייקון',u:'https://www.booking.com/hotel/us/the-plaza-new-york.he.html'},{n:'The Standard High Line',r:'9.0',p:3200,d:'High Line',u:'https://www.booking.com/hotel/us/the-standard-high-line.he.html'}]
+  }
+};
+
+var FOOD = {
+  budget:{
+    il:{b:'קפה + כריך שכונתי — ~20 ₪',l:'פלאפל / שווארמה — ~35 ₪',d:'מסעדה עממית — ~50 ₪',t:105},
+    asia:{b:'פד תאי / פו ברחוב — ~10 ₪',l:'אוכל רחוב מקומי — ~15 ₪',d:'מסעדה מקומית זולה — ~25 ₪',t:50},
+    europe:{b:'קרואסון + קפה — ~35 ₪',l:'כריך / אוכל רחוב — ~55 ₪',d:'פיצרייה עממית — ~90 ₪',t:180},
+    us:{b:'קפה + מאפה — ~45 ₪',l:'דלי / פוד טראק — ~80 ₪',d:'מסעדה אמריקאית — ~130 ₪',t:255}
+  },
+  mid:{
+    il:{b:'ארוחת בוקר ישראלית — ~60 ₪',l:'מסעדה בינונית — ~90 ₪',d:'מסעדה עם אווירה — ~150 ₪',t:300},
+    asia:{b:'בופה מלון / קפה מקומי — ~30 ₪',l:'מסעדה מקומית טובה — ~50 ₪',d:'מסעדה עם תפריט — ~90 ₪',t:170},
+    europe:{b:'קפה + ארוחה קלה — ~60 ₪',l:'מסעדה עם תפריט צהריים — ~120 ₪',d:'מסעדה אירופאית — ~200 ₪',t:380},
+    us:{b:"ברנץ' אמריקאי — ~100 ₪",l:'מסעדה אמריקאית — ~150 ₪',d:'מסעדה עם אווירה — ~280 ₪',t:530}
+  },
+  luxury:{
+    il:{b:'ארוחת בוקר גורמה — ~120 ₪',l:'מסעדת שף — ~200 ₪',d:'מסעדת שף / חוויה — ~400 ₪',t:720},
+    asia:{b:'בופה יוקרתי במלון — ~80 ₪',l:'מסעדת שף מקומי — ~150 ₪',d:'מסעדת fine dining — ~300 ₪',t:530},
+    europe:{b:'בופה יוקרתי — ~150 ₪',l:'מסעדת שף — ~300 ₪',d:'Fine dining — ~600 ₪',t:1050},
+    us:{b:'בופה מלון — ~180 ₪',l:'מסעדה יוקרתית — ~350 ₪',d:'Fine dining NYC — ~700 ₪',t:1230}
+  }
+};
+
+var ATTR = {
+  tlv:{budget:['חוף הים — חינם','שוק הכרמל — חינם','יפו העתיקה — חינם'],mid:['שייט בנמל — ~80 ₪','מוזיאון ת"א לאמנות — ~60 ₪','סיור קולינרי ביפו — ~150 ₪'],luxury:['סיור פרטי ביפו — ~400 ₪','ספא מלון בוטיק — ~300 ₪','ארוחת שף — ~400 ₪']},
+  jlm:{budget:['העיר העתיקה — חינם','הכותל — חינם','שוק מחנה יהודה — חינם'],mid:['יד ושם — ~70 ₪','מוזיאון ישראל — ~80 ₪','מנהרות הכותל — ~35 ₪'],luxury:['סיור פרטי בעיר העתיקה — ~500 ₪','ארוחת שף ירושלמית — ~350 ₪']},
+  eilat:{budget:['חוף הים — חינם','שמורת האלמוגים — ~35 ₪'],mid:['צלילה מאורגנת — ~250 ₪','קיאקים — ~120 ₪','אקווריום — ~90 ₪'],luxury:['שייט יאכטה — ~600 ₪','צלילה פרטית — ~400 ₪']},
+  north:{budget:['נחל עמוד — חינם','כינרת — חינם','בניאס — ~45 ₪'],mid:['טיול ג׳יפים — ~200 ₪','קיאקים בירדן — ~130 ₪'],luxury:["ג'יפ פרטי עם מדריך — ~700 ₪",'ספא מצוק — ~400 ₪']},
+  dead:{budget:['חוף ציבורי — חינם','מצדה ברגל — ~35 ₪','עין גדי — ~35 ₪'],mid:['מצדה + קבלנית — ~80 ₪','ספא בסיסי — ~150 ₪'],luxury:['ספא פרמיום — ~500 ₪','טיול ג׳יפים במדבר — ~400 ₪']},
+  bangkok:{budget:['Wat Pho — ~30 ₪','שוק צף — ~20 ₪','קאו סאן רואד — חינם'],mid:['טוק-טוק פרטי ליום — ~150 ₪','קורס בישול — ~200 ₪'],luxury:['שייט פרטי — ~400 ₪','ספא תאי יוקרתי — ~300 ₪']},
+  vietnam:{budget:['הרובע העתיק — חינם','אגם הואן קיים — חינם'],mid:['הלו ביי יום שלם — ~400 ₪','קורס בישול — ~150 ₪'],luxury:['שייט יאכטה הלו ביי — ~800 ₪','ספא פרמיום — ~250 ₪']},
+  japan:{budget:["מקדש סנסו-ג'י — חינם",'פארק אואנו — חינם'],mid:['DisneySea / יוניברסל — ~350 ₪','אונסן — ~150 ₪'],luxury:['ריוקאן עם קייסקי — ~1200 ₪','אונסן פרטי — ~500 ₪']},
+  barcelona:{budget:['פארק גואל — ~80 ₪','חוף הים — חינם','רמבלה — חינם'],mid:['סגרדה פמיליה — ~120 ₪','סיור אוכל בבוקריה — ~150 ₪'],luxury:['סיור יין פנדס — ~400 ₪','שייט על הים — ~350 ₪']},
+  paris:{budget:['גן לוקסמבורג — חינם','מונמארטר — חינם','הלובר — ~80 ₪'],mid:['מגדל אייפל — ~130 ₪','שייט על הסן — ~80 ₪'],luxury:['סיור שמפניה — ~600 ₪','ספא פריזאי — ~400 ₪']},
+  rome:{budget:['פורום הרומי — ~80 ₪','הפנתיאון — חינם'],mid:['הקולוסאום + סיור — ~120 ₪','הוותיקן — ~180 ₪'],luxury:['סיור פרטי בוותיקן — ~600 ₪','ארוחה על גג — ~500 ₪']},
+  prague:{budget:['גשר קארל — חינם',"גבעת הראדצ'ין — חינם"],mid:['שייט על המולטאבה — ~80 ₪','בירה בפאב עתיק — ~40 ₪'],luxury:['קונצרט קלאסי — ~200 ₪','ארוחה בארמון — ~400 ₪']},
+  newyork:{budget:['סנטרל פארק — חינם','ברוקלין ברידג׳ — חינם'],mid:['ברודוויי — ~250 ₪','סיור ביהרלם — ~150 ₪'],luxury:['הלי-טיול על מנהטן — ~800 ₪','ארוחה ב-Per Se — ~1200 ₪']}
+};
+
+var LCOLORS = {hotel:'#ff6b2b',food:'#fac775',activities:'#ff8fa3',transport:'#60a5fa',flight:'#a78bfa'};
+var LNAMES = {hotel:'לינה',food:'אוכל',activities:'אטרקציות',transport:'תחבורה',flight:'טיסות'};
+
+function fmt(n) { return '₪' + Math.round(n).toLocaleString('he-IL'); }
+
+function getRegion(dk) {
+  if (DOMESTIC.indexOf(dk) >= 0) return 'il';
+  if (['bangkok','vietnam','japan'].indexOf(dk) >= 0) return 'asia';
+  if (dk === 'newyork') return 'us';
+  return 'europe';
+}
+
+function onDestChange() {
+  var dk = document.getElementById('dest').value;
+  if (!dk) return;
+  var dom = DOMESTIC.indexOf(dk) >= 0;
+  document.getElementById('origin-row').style.display = dom ? 'block' : 'none';
+  document.getElementById('flight-row').style.display = dom ? 'none' : 'block';
+}
+
+function selectStyle(s) {
+  SEL = s;
+  ['budget','mid','luxury'].forEach(function(k) {
+    var b = document.getElementById('btn-' + k);
+    if (!b) return;
+    if (k === s) {
+      b.classList.add('active');
+    } else {
+      b.classList.remove('active');
+    }
+  });
+}
+
+function makeRow(label, val) {
+  return '<div class="section-row"><span class="sr-label">' + label + '</span><span class="sr-val">' + val + '</span></div>';
+}
+
+function calculate() {
+  try {
+    var dk = document.getElementById('dest').value;
+    if (!dk) { alert('נא לבחור יעד'); return; }
+    var days = parseInt(document.getElementById('days').value) || 3;
+    var budget = parseInt(document.getElementById('budget').value);
+    var people = parseInt(document.getElementById('people').value) || 2;
+    if (!budget || budget < 100) { alert('נא להכניס תקציב תקין'); return; }
+
+    var dom = DOMESTIC.indexOf(dk) >= 0;
+    var noFlight = dom || document.getElementById('no-flight').checked;
+    var incTransport = document.getElementById('inc-transport').checked;
+    var region = getRegion(dk);
+    var rooms = Math.ceil(people / 2);
+
+    var hotels = HOTELS[dk][SEL];
+    var food = FOOD[SEL][region];
+    var attr = ATTR[dk][SEL];
+    var hotelPerNight = hotels[0].p;
+
+    var flightCost = 0;
+    if (!noFlight && FL[dk]) flightCost = ((FL[dk].fl + FL[dk].fh) / 2) * people;
+
+    var transportCost = 0;
+    if (incTransport) {
+      if (dom) {
+        var org = document.getElementById('origin').value;
+        var travelCost = (TRAVEL[dk] && TRAVEL[dk][org]) ? TRAVEL[dk][org] : 0;
+        var dailyT = SEL === 'budget' ? 25 : SEL === 'mid' ? 35 : 60;
+        transportCost = travelCost * people + dailyT * days * people;
+      } else {
+        transportCost = (SEL === 'budget' ? 30 : SEL === 'mid' ? 50 : 100) * days * people;
+      }
+    }
+
+    var hotelTotal = hotelPerNight * days * rooms;
+    var foodTotal = food.t * days * people;
+    var attrCost = (SEL === 'budget' ? 40 : SEL === 'mid' ? 120 : 300) * days * people;
+    var eTotal = flightCost + hotelTotal + foodTotal + transportCost + attrCost;
+
+    // Viability
+    var vi = document.getElementById('viability');
+    vi.className = 'viability';
+    if (budget >= eTotal * 1.1) {
+      vi.classList.add('green');
+      document.getElementById('via-title').textContent = '✅ תקציב נוח';
+      document.getElementById('via-sub').textContent = 'מתאים לטיול ' + (SEL==='budget'?'תרמילאי':SEL==='mid'?'בינוני':'מפנק') + ' ב' + document.getElementById('dest').options[document.getElementById('dest').selectedIndex].text;
+    } else if (budget >= eTotal * 0.8) {
+      vi.classList.add('yellow');
+      document.getElementById('via-title').textContent = '⚠️ תקציב במתיחה';
+      document.getElementById('via-sub').textContent = 'אפשרי עם תכנון. הערכת עלות כוללת: ' + fmt(eTotal);
+    } else {
+      vi.classList.add('red');
+      document.getElementById('via-title').textContent = '❌ תקציב נמוך מדי';
+      document.getElementById('via-sub').textContent = 'מינימום מומלץ: ' + fmt(eTotal);
+    }
+
+    // Transport box
+    var tb = document.getElementById('transport-box');
+    var tbHTML = '<div class="card-title">' + (dom ? '🚌 תחבורה' : '✈ טיסות') + '</div>';
+    if (dom) {
+      var org2 = document.getElementById('origin').value;
+      var orgN = {tlv:'תל אביב',jlm:'ירושלים',haifa:'חיפה',beer:'באר שבע',north:'הצפון'};
+      var tc = (TRAVEL[dk] && TRAVEL[dk][org2]) ? TRAVEL[dk][org2] : 0;
+      tbHTML += makeRow('נסיעה ' + orgN[org2] + ' ↔ ' + document.getElementById('dest').options[document.getElementById('dest').selectedIndex].text, tc > 0 ? fmt(tc * people) : 'אותו אזור');
+      tbHTML += makeRow('תחבורה ציבורית יומית', '~₪' + (SEL==='budget'?25:SEL==='mid'?35:60) + ' לאדם');
+      tbHTML += makeRow('סה"כ תחבורה', incTransport ? fmt(transportCost) : 'לא כלול');
+      tbHTML += '<a href="https://www.rail.co.il/" target="_blank" class="action-link">רכבת ישראל</a>';
+    } else {
+      if (!noFlight && FL[dk]) {
+        tbHTML += makeRow('טיסה ה"ח לאדם', fmt(FL[dk].fl) + ' – ' + fmt(FL[dk].fh));
+        tbHTML += makeRow('סה"כ ' + people + ' אנשים', fmt(FL[dk].fl * people) + ' – ' + fmt(FL[dk].fh * people));
+      } else {
+        tbHTML += makeRow('טיסה', 'לא כלולה בחישוב');
+      }
+      if (FL[dk]) tbHTML += '<a href="https://www.skyscanner.co.il/transport/flights/tlv/' + FL[dk].sky.toLowerCase() + '/" target="_blank" class="action-link">Skyscanner — בדקי מחיר</a>';
+    }
+    tb.innerHTML = tbHTML;
+
+    // Per person
+    document.getElementById('per-label').textContent = noFlight ? 'תקציב לאדם' : 'תקציב לאדם (ללא טיסות)';
+    document.getElementById('per-person').textContent = fmt(Math.max(0, budget - flightCost) / people);
+
+    // Breakdown
+    var bdata = {};
+    if (!noFlight && FL[dk]) bdata['flight'] = flightCost;
+    bdata['hotel'] = hotelTotal;
+    bdata['food'] = foodTotal;
+    bdata['activities'] = attrCost;
+    if (incTransport) bdata['transport'] = transportCost;
+
+    var br = document.getElementById('breakdown');
+    br.innerHTML = '';
+    Object.keys(bdata).slice(0, 4).forEach(function(k) {
+      br.innerHTML += '<div class="bd-item"><div class="bd-label">' + LNAMES[k] + '</div><div class="bd-amount">' + fmt(bdata[k]) + '</div></div>';
+    });
+
+    // Bars
+    var total = Object.values(bdata).reduce(function(a, b) { return a + b; }, 0);
+    var barsEl = document.getElementById('bars');
+    barsEl.innerHTML = '';
+    Object.keys(bdata).forEach(function(k) {
+      var pct = total > 0 ? Math.round(bdata[k] / total * 100) : 0;
+      barsEl.innerHTML += '<div class="bar-row"><span class="bar-lbl">' + LNAMES[k] + '</span><div class="bar-track"><div class="bar-fill" style="background:' + LCOLORS[k] + ';" data-w="' + pct + '"></div></div><span class="bar-val">' + fmt(bdata[k]) + '</span></div>';
+    });
+    setTimeout(function() {
+      document.querySelectorAll('.bar-fill').forEach(function(b) {
+        b.style.width = b.getAttribute('data-w') + '%';
+      });
+    }, 50);
+
+    // Food
+    var fb = document.getElementById('food-box');
+    fb.innerHTML = '<div class="card-title">🍽️ אוכל — 3 ארוחות ביום</div>' +
+      '<div class="section-row"><span class="sr-label">🌅 בוקר — ' + food.b + '</span></div>' +
+      '<div class="section-row"><span class="sr-label">☀️ צהריים — ' + food.l + '</span></div>' +
+      '<div class="section-row"><span class="sr-label">🌙 ערב — ' + food.d + '</span></div>' +
+      '<div class="food-total"><span style="color:var(--text-secondary);">סה"כ ל-' + days + ' ימים (' + people + ' אנשים)</span><span style="color:var(--orange);">' + fmt(food.t * days * people) + '</span></div>';
+
+    // Attractions
+    var ab = document.getElementById('attractions-box');
+    ab.innerHTML = '<div class="card-title">🎯 אטרקציות מומלצות</div>';
+    attr.forEach(function(a, i) {
+      ab.innerHTML += '<div class="section-row' + (i === attr.length - 1 ? '" style="border-bottom:none;"' : '"') + '><span class="sr-label">• ' + a + '</span></div>';
+    });
+
+    // Hotels
+    var minR = SEL === 'budget' ? 7.5 : SEL === 'mid' ? 8.0 : 8.8;
+    var hl = document.getElementById('hotels');
+    hl.innerHTML = '';
+    hotels.forEach(function(h) {
+      var rc = parseFloat(h.r) >= 9 ? '#22c55e' : parseFloat(h.r) >= 8 ? '#f59e0b' : '#60a5fa';
+      hl.innerHTML += '<div class="hotel-card">' +
+        '<div><div class="hotel-name">' + h.n + '</div><div class="hotel-desc">' + h.d + '</div><div class="hotel-min">דירוג מינימלי: ' + minR + '+</div></div>' +
+        '<div class="hotel-right"><div class="hotel-rating" style="color:' + rc + ';">' + h.r + '</div><div class="hotel-rating-lbl">Booking</div><div class="hotel-price">' + fmt(h.p) + '</div><div class="hotel-night">ללילה</div><a href="' + h.u + '" target="_blank" class="hotel-book">הזמיני ←</a></div>' +
+        '</div>';
+    });
+    document.getElementById('booking-link').href = 'https://www.booking.com/searchresults.he.html?ss=' + dk + '&group_adults=' + people;
+
+    // Tips
+    var tips = getTips(dk, SEL, days, people, noFlight, dom);
+    var tipsBox = document.getElementById('tips-box');
+    tipsBox.innerHTML = '<div class="card-title">💡 טיפים חכמים</div>';
+    tips.forEach(function(t) {
+      tipsBox.innerHTML += '<div class="tip-row">' + t + '</div>';
+    });
+
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch(e) {
+    alert('שגיאה: ' + e.message);
+  }
+}
+
+function getTips(k, s, days, people, nf, dom) {
+  var t = [];
+  if (k==='tlv') t.push('שוק הכרמל ויפו העתיקה — חינם לגמרי וחובה');
+  if (k==='jlm') t.push('כרטיס רב-קו — אוטובוסים ורכבת קלה ב-20 ₪ ליום');
+  if (k==='eilat') t.push('קניות פטורות ממע"מ — חסכי 17% על הכל');
+  if (k==='north') t.push('שכר רכב הכרחי בצפון — ~150 ₪ ליום');
+  if (k==='dead') t.push('עלייה למצדה בשחר — לפני החום, נוף מדהים');
+  if (k==='bangkok') t.push('BTS Skytrain יומי — עדיף על מוניות בפקק');
+  if (k==='vietnam') t.push('טיול הלו ביי — הזמיני לפחות יומיים מראש');
+  if (k==='japan') t.push('Japan Rail Pass ל-7 ימים — משתלם מאוד');
+  if (k==='barcelona' && !nf) t.push('Bluebird מתל אביב לברצלונה מ-1,000 ₪');
+  if (k==='paris') t.push('כרטיס Paris Visite ל-5 ימים — כל התחבורה ב-350 ₪');
+  if (people >= 3) t.push(people + ' אנשים? Airbnb זול ממלון ב-30-40%');
+  if (days >= 7 && !nf) t.push('טיסות בימי שלישי-רביעי זולות ב-15%');
+  t.push('שמרי 8-10% לחירום — תמיד נחוץ');
+  return t.slice(0, 4);
+}
+</script>
+</body>
+</html>
